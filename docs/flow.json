@@ -1,0 +1,203 @@
+{
+  "schema_version": "toolrepo-flow/1",
+  "tool": "AlderWeft",
+  "category": "phylo",
+  "author": {
+    "model": "Codex (active authoring session)",
+    "date": "2026-11-18"
+  },
+  "inputs": [
+    {
+      "id": "alignment",
+      "label": "Alignment",
+      "format": "aligned FASTA",
+      "read": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "tree",
+      "label": "Tree",
+      "format": "Newick"
+    }
+  ],
+  "stages": [
+    {
+      "id": "read",
+      "title": "Read the alignment",
+      "detail": "Load aligned sites and track taxon names for the output tree.",
+      "condition": null,
+      "reads": [
+        "alignment"
+      ],
+      "drops": null,
+      "methods": [],
+      "evidence": [
+        {
+          "file": "main.cpp",
+          "lines": [
+            7,
+            7
+          ],
+          "snippet": "Alignment a(argv[1]);Taxa taxa(a);"
+        }
+      ]
+    },
+    {
+      "id": "start",
+      "title": "Build the starting tree",
+      "detail": "Join taxa using their pairwise distances. Write this tree before searching other topologies.",
+      "condition": null,
+      "reads": [],
+      "drops": null,
+      "methods": [
+        "distance_estimation/pairwise_distance/pairwise_sequence_distance",
+        "starting_tree/distance_based/neighbor_joining"
+      ],
+      "evidence": [
+        {
+          "file": "start.hpp",
+          "lines": [
+            190,
+            190
+          ],
+          "snippet": "return join_distances(std::move(d),std::move(var));"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            8,
+            8
+          ],
+          "snippet": "Tree tree=starting_tree(a);"
+        },
+        {
+          "file": "main.cpp",
+          "lines": [
+            10,
+            10
+          ],
+          "snippet": "auto write=[&](const Tree& t){taxa.write(t,argv[2]);};"
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "title": "Fit the substitution model",
+      "detail": "Compress site patterns and calibrate the DNA or amino acid model on the starting tree.",
+      "condition": "If \u22653 taxa",
+      "reads": [],
+      "drops": null,
+      "methods": [
+        "substitution_model/amino_acid_model/empirical_amino_acid_matrix",
+        "substitution_model/nucleotide_model/general_time_reversible",
+        "substitution_model/partition_model/partitioned_model",
+        "substitution_model/state_frequencies/state_frequency_estimation"
+      ],
+      "evidence": [
+        {
+          "file": "driver.hpp",
+          "lines": [
+            199,
+            199
+          ],
+          "snippet": "auto all=patterns(a);"
+        },
+        {
+          "file": "driver.hpp",
+          "lines": [
+            201,
+            201
+          ],
+          "snippet": "calibrate(a,tree,model,all);"
+        }
+      ]
+    },
+    {
+      "id": "search",
+      "title": "Search alternative topologies",
+      "detail": "Try local tree rearrangements and compare candidate trees by log likelihood.",
+      "condition": "If >3 taxa",
+      "reads": [],
+      "drops": null,
+      "methods": [
+        "topology_search/local_rearrangement/nni_hill_climbing",
+        "topology_search/local_rearrangement/spr_hill_climbing",
+        "topology_search/multi_start/independent_multi_start",
+        "topology_search/stochastic_search/iterated_perturbation_search"
+      ],
+      "evidence": [
+        {
+          "file": "driver.hpp",
+          "lines": [
+            224,
+            224
+          ],
+          "snippet": "first_score=nni_climb(p,7,2,initial);"
+        },
+        {
+          "file": "driver.hpp",
+          "lines": [
+            244,
+            244
+          ],
+          "snippet": "second_score=search_basin(p,work,initial,false,1753);"
+        }
+      ]
+    },
+    {
+      "id": "update",
+      "title": "Write the selected tree",
+      "detail": "Update the tree file as the search finds higher-scoring topologies.",
+      "condition": null,
+      "reads": [],
+      "drops": null,
+      "methods": [],
+      "evidence": [
+        {
+          "file": "main.cpp",
+          "lines": [
+            10,
+            10
+          ],
+          "snippet": "taxa.write(t,argv[2]);"
+        },
+        {
+          "file": "driver.hpp",
+          "lines": [
+            245,
+            245
+          ],
+          "snippet": "if(second_score>first_score+0.01){tree=second;first_score=second_score;write(tree);}"
+        }
+      ]
+    }
+  ],
+  "loops": [],
+  "bypass": [],
+  "rows": [
+    [
+      "read"
+    ],
+    [
+      "start"
+    ],
+    [
+      "fit"
+    ],
+    [
+      "search"
+    ],
+    [
+      "update"
+    ]
+  ],
+  "source": {
+    "files": [
+      "driver.hpp",
+      "main.cpp",
+      "run.sh",
+      "start.hpp"
+    ]
+  }
+}

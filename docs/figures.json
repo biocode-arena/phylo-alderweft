@@ -1,0 +1,19 @@
+{
+  "flow_has_accent_key": true,
+  "flow_stage_count": 5,
+  "flow_stage_titles": [
+    "Read the alignment",
+    "Build the starting tree",
+    "Fit the substitution model",
+    "Search alternative topologies",
+    "Write the selected tree"
+  ],
+  "tool": "AlderWeft",
+  "category": "phylo",
+  "ontology_task": "phylo",
+  "feed_date": "2026-11-18",
+  "ontology_row_count": 31,
+  "tool_method_count": 16,
+  "ontology_outside_count": 2,
+  "ontology_alt": "AlderWeft is not ranked in phylo (no scored comparison). It uses 16 ontology methods; 2 are outside the reference library (2 published in field)."
+}

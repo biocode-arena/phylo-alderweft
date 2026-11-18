@@ -1,0 +1,694 @@
+{
+  "schema_version": "candidate-design-summary/1",
+  "artifact_sha256": "0cbcf829da600e18b63a1d722767b4aa84ee0b48a608dc7a46ca6ac43bde3883",
+  "tool": "AlderWeft",
+  "category": "phylo",
+  "ontology": {
+    "file": "ontology_v1.yaml",
+    "version": 1,
+    "sha256": "01774f69d309824414c1e7ee109d54c244eb725c8730060947ceb0351abbb4bd",
+    "status": "draft"
+  },
+  "reference": {
+    "id": "phylo_sota_v1",
+    "file": "reference/phylo_sota_v1.json",
+    "sha256": "8de4d955e25dbc52fdd4b13b1190cda9b1a1d9912828e6cf1da6a0cb0c65d262",
+    "tools": [
+      "fasttree",
+      "raxml-ng-fast",
+      "veryfasttree",
+      "iqtree-fast",
+      "veryfasttree-cuda"
+    ]
+  },
+  "anchors_checked": 117,
+  "analysis_model": "gpt-6.2-astra",
+  "model_effort": "high",
+  "extraction_sha256": "0b19f60bf21f3e0df1c59d526cb09abf42368218101ddbce5e4cc69680d0ee9a",
+  "mapping_sha256": "2bbf01e8f6bdd69a626010684790fca4ecbc9c419a49cf5d1efe198fb85db561",
+  "method_similarity": {
+    "fasttree": 0.5448908061472094,
+    "raxml-ng-fast": 0.5760649087221096,
+    "veryfasttree": 0.5448908061472094,
+    "iqtree-fast": 0.7733537519142419,
+    "veryfasttree-cuda": 0.5448908061472094
+  },
+  "components": [
+    {
+      "slot": "distance_estimation",
+      "concept": "distance_estimation/pairwise_distance/pairwise_sequence_distance/unlisted",
+      "mechanism": "The first matrix transforms each jointly observed mismatch fraction using a frequency-dependent saturation correction with a linear continuation.",
+      "evidence": [
+        {
+          "file": "start.hpp",
+          "lines": [
+            81,
+            92
+          ],
+          "snippet": "float value=valid?curve[(diff*8192+valid/2)/valid]:-1;"
+        },
+        {
+          "file": "start.hpp",
+          "lines": [
+            63,
+            72
+          ],
+          "snippet": "curve[i]=sat*(shape*(std::pow(1.-q,-1./shape)-1.)+std::max(0.,z-cap)*std::pow(1.-cap,-1./shape-1.));"
+        }
+      ]
+    },
+    {
+      "slot": "distance_estimation",
+      "concept": "distance_estimation/pairwise_distance/pairwise_sequence_distance/unlisted",
+      "mechanism": "The second matrix fits a regularized distance to rate-stratified counts of identical, within-group and between-group residue pairs, including binary markers when present.",
+      "evidence": [
+        {
+          "file": "pairmodel.hpp",
+          "lines": [
+            87,
+            101
+          ],
+          "snippet": "cnt[r][0]=valid-diff;cnt[r][1]=diff-radical;cnt[r][2]=radical;"
+        },
+        {
+          "file": "pairmodel.hpp",
+          "lines": [
+            114,
+            119
+          ],
+          "snippet": "for(int r=0;r<5;++r)for(int k=0;k<classes;++k)s+=cnt[r][k]*score[g][r][k];"
+        },
+        {
+          "file": "pairmodel.hpp",
+          "lines": [
+            122,
+            128
+          ],
+          "snippet": "dist=axis[lo]+frac*(axis[hi]-axis[lo]);"
+        }
+      ]
+    },
+    {
+      "slot": "distance_estimation",
+      "concept": "distance_estimation/pairwise_distance/pairwise_sequence_distance/unlisted",
+      "mechanism": "For two distinct taxa, the program fits their connecting distance directly from masked state pairs under the initial four-rate model.",
+      "evidence": [
+        {
+          "file": "main.cpp",
+          "lines": [
+            8,
+            10
+          ],
+          "snippet": "a.states==4?two_taxon_distance<4>(a):two_taxon_distance<20>(a)"
+        },
+        {
+          "file": "model.hpp",
+          "lines": [
+            178,
+            200
+          ],
+          "snippet": "if(score(u)>score(v))hi=v;else lo=u;"
+        }
+      ]
+    },
+    {
+      "slot": "starting_tree",
+      "concept": "starting_tree/distance_based/neighbor_joining/bionj",
+      "mechanism": "Neighbor joining reduces the distance matrix using a weight derived from pair variances and propagates the variance of the joined cluster.",
+      "evidence": [
+        {
+          "file": "start.hpp",
+          "lines": [
+            163,
+            171
+          ],
+          "snippet": "double w=vij<1e-8?0.5:std::clamp(0.5+(vsum[j]-vsum[i])/(2*(m-2)*vij),0.,1.);"
+        },
+        {
+          "file": "start.hpp",
+          "lines": [
+            168,
+            173
+          ],
+          "snippet": "float v=std::max(0.,w*vx+(1-w)*vy-w*(1-w)*vij);"
+        }
+      ]
+    },
+    {
+      "slot": "starting_tree",
+      "concept": "starting_tree/distance_based/neighbor_joining/relaxed",
+      "mechanism": "With many active clusters, the program joins batches of reciprocal best pairs and can supplement a sparse batch with disjoint partners.",
+      "evidence": [
+        {
+          "file": "start.hpp",
+          "lines": [
+            118,
+            137
+          ],
+          "snippet": "if(j<i && best[j].j==i)choices.push_back(best[i]);"
+        },
+        {
+          "file": "start.hpp",
+          "lines": [
+            139,
+            159
+          ],
+          "snippet": "if(m>2200 && int(choices.size())<m/192)"
+        }
+      ]
+    },
+    {
+      "slot": "substitution_model",
+      "concept": "substitution_model/nucleotide_model/general_time_reversible/unlisted",
+      "mechanism": "The DNA model fits five exchangeability ratios relative to the sixth rate and constructs a reversible matrix using stationary base frequencies.",
+      "evidence": [
+        {
+          "file": "model.hpp",
+          "lines": [
+            54,
+            57
+          ],
+          "snippet": "exchange={1,2,1,1,2,1};"
+        },
+        {
+          "file": "calibrate.hpp",
+          "lines": [
+            57,
+            76
+          ],
+          "snippet": "set(v);p.fill(false,std::exp(v[M-1]));return -p.root_score();"
+        },
+        {
+          "file": "model.hpp",
+          "lines": [
+            70,
+            76
+          ],
+          "snippet": "a[i][j]=a[j][i]=s*std::sqrt(pi[i]*pi[j]);"
+        }
+      ]
+    },
+    {
+      "slot": "substitution_model",
+      "concept": "substitution_model/amino_acid_model/empirical_amino_acid_matrix/lg",
+      "mechanism": "The protein model uses the fixed LG exchangeabilities and starts with normalized LG frequencies.",
+      "evidence": [
+        {
+          "file": "model.hpp",
+          "lines": [
+            59,
+            64
+          ],
+          "snippet": "std::copy(lg_exchange,lg_exchange+190,exchange.begin());"
+        },
+        {
+          "file": "model.hpp",
+          "lines": [
+            59,
+            61
+          ],
+          "snippet": "pi[i]=lg_freq[i];total+=pi[i];"
+        }
+      ]
+    },
+    {
+      "slot": "substitution_model",
+      "concept": "substitution_model/state_frequencies/state_frequency_estimation/empirical_counts",
+      "mechanism": "The program initializes DNA frequencies from pseudocount-adjusted residue counts and tests count-derived frequencies as an alternative for protein.",
+      "evidence": [
+        {
+          "file": "duplicates.hpp",
+          "lines": [
+            22,
+            24
+          ],
+          "snippet": "for(int s=0;s<a.states;++s)a.freq[s]=0.5;"
+        },
+        {
+          "file": "calibrate.hpp",
+          "lines": [
+            135,
+            140
+          ],
+          "snippet": "if(p.root_score()<lg+12.){model.pi=before;model.update();}"
+        }
+      ]
+    },
+    {
+      "slot": "substitution_model",
+      "concept": "substitution_model/state_frequencies/state_frequency_estimation/ml_estimated",
+      "mechanism": "When the later DNA fit runs, it optimizes three base-frequency ratios jointly with other likelihood parameters.",
+      "evidence": [
+        {
+          "file": "calibrate.hpp",
+          "lines": [
+            64,
+            76
+          ],
+          "snippet": "m.pi[3]=1.;for(int i=0;i<3;++i)m.pi[i]=std::exp(v[5+i]);"
+        },
+        {
+          "file": "driver.hpp",
+          "lines": [
+            249,
+            260
+          ],
+          "snippet": "fit_parameters<K,true>(fit,12);"
+        }
+      ]
+    },
+    {
+      "slot": "substitution_model",
+      "concept": "substitution_model/partition_model/partitioned_model/edge_linked_equal",
+      "mechanism": "When gap markers pass screening, molecular characters and binary characters use separate transition processes on the same tree edges.",
+      "evidence": [
+        {
+          "file": "model.hpp",
+          "lines": [
+            109,
+            115
+          ],
+          "snippet": "double d=-std::expm1(-gap_decay*t),p=gap_frequency;"
+        },
+        {
+          "file": "driver.hpp",
+          "lines": [
+            260,
+            266
+          ],
+          "snippet": "for(auto s:gaps)mode[s.site]=nearest[s.site]=indel_cat;"
+        }
+      ]
+    },
+    {
+      "slot": "rate_heterogeneity",
+      "concept": "rate_heterogeneity/parametric_rate_distribution/discrete_gamma/equal_probability_categories",
+      "mechanism": "The program represents a fitted gamma distribution by the conditional mean rate of each equal-probability bin.",
+      "evidence": [
+        {
+          "file": "model.hpp",
+          "lines": [
+            29,
+            38
+          ],
+          "snippet": "out[j]=categories*(q-prev);prev=q;"
+        },
+        {
+          "file": "model.hpp",
+          "lines": [
+            50,
+            67
+          ],
+          "snippet": "rate=gamma_rates(alpha,categories);"
+        }
+      ]
+    },
+    {
+      "slot": "rate_heterogeneity",
+      "concept": "rate_heterogeneity/site_specific_rates/per_site_rate_categories/unlisted",
+      "mechanism": "The program can retain only a site's posterior modal category or, under memory pressure, the category nearest its posterior mean rate.",
+      "evidence": [
+        {
+          "file": "driver.hpp",
+          "lines": [
+            205,
+            209
+          ],
+          "snippet": "auto mode=classify(a,tree,model,all,0.9999,&pair_mode,&nearest);"
+        },
+        {
+          "file": "calibrate.hpp",
+          "lines": [
+            181,
+            185
+          ],
+          "snippet": "mean+=q[r]*model.rate[r];"
+        },
+        {
+          "file": "driver.hpp",
+          "lines": [
+            212,
+            215
+          ],
+          "snippet": "a.n>=120 && all.size()>2400 && cache_bytes<K>(a.n,Layout(all,mode,4))>2*mem"
+        }
+      ]
+    },
+    {
+      "slot": "likelihood_evaluation",
+      "concept": "likelihood_evaluation/exact_evaluation/felsenstein_pruning/unlisted",
+      "mechanism": "The program propagates conditional state likelihoods along branches, multiplies incoming messages and sums over root states and retained rate classes.",
+      "evidence": [
+        {
+          "file": "prune.hpp",
+          "lines": [
+            284,
+            300
+          ],
+          "snippet": "product(a[i],b[i],raw);transfer(mat[layout.category[i]],raw,dst[i]);"
+        },
+        {
+          "file": "prune.hpp",
+          "lines": [
+            308,
+            315
+          ],
+          "snippet": "l+=float(model.pi[k])*tmp.x[k]*in[2][b].x[k];"
+        },
+        {
+          "file": "prune.hpp",
+          "lines": [
+            329,
+            336
+          ],
+          "snippet": "q[r]=std::ldexp(double(v[r][l]),-32*(sc[r][l]-low));sum+=q[r];"
+        }
+      ]
+    },
+    {
+      "slot": "likelihood_evaluation",
+      "concept": "likelihood_evaluation/approximate_evaluation/local_move_scoring/unlisted",
+      "mechanism": "An NNI screening stage scores alternative quartet arrangements while fitting the central edge.",
+      "evidence": [
+        {
+          "file": "search.hpp",
+          "lines": [
+            151,
+            164
+          ],
+          "snippet": "res[v]=fit.fit(q,v,cycles,res[v].lengths[4]);"
+        },
+        {
+          "file": "regions.hpp",
+          "lines": [
+            194,
+            215
+          ],
+          "snippet": "result.alt[k-1][j]+=off+p.template eval<true,false>(terms,grid[j]).logl-base;"
+        }
+      ]
+    },
+    {
+      "slot": "likelihood_evaluation",
+      "concept": "likelihood_evaluation/approximate_evaluation/local_move_scoring/five_branch_nni",
+      "mechanism": "Selected NNI candidates receive a local likelihood fit of the central edge and its four adjacent edges.",
+      "evidence": [
+        {
+          "file": "search.hpp",
+          "lines": [
+            151,
+            164
+          ],
+          "snippet": "res[v]=fit.fit(q,v,cycles,res[v].lengths[4]);"
+        }
+      ]
+    },
+    {
+      "slot": "likelihood_evaluation",
+      "concept": "likelihood_evaluation/approximate_evaluation/local_move_scoring/three_branch_reoptimisation",
+      "mechanism": "The program refits three attachment lengths to score a nominated SPR move before testing batch acceptance.",
+      "evidence": [
+        {
+          "file": "spr.hpp",
+          "lines": [
+            253,
+            274
+          ],
+          "snippet": "move.gain=fit.fit(move,2,baseline-18.)-baseline;"
+        },
+        {
+          "file": "spr.hpp",
+          "lines": [
+            231,
+            239
+          ],
+          "snippet": "p.plan();p.fill(false);if(p.root_score()>=before-1e-5)return count;"
+        }
+      ]
+    },
+    {
+      "slot": "topology_search",
+      "concept": "topology_search/local_rearrangement/nni_hill_climbing/unlisted",
+      "mechanism": "The search tries alternative splits across internal edges in rounds and checks the combined score of nonoverlapping interchanges.",
+      "evidence": [
+        {
+          "file": "driver.hpp",
+          "lines": [
+            55,
+            68
+          ],
+          "snippet": "if(!count && !active.empty())count=nni_round(p,cycles,15.,nullptr,&changed);"
+        },
+        {
+          "file": "search.hpp",
+          "lines": [
+            166,
+            189
+          ],
+          "snippet": "if(p.root_score()>=before-1e-5)"
+        }
+      ]
+    },
+    {
+      "slot": "topology_search",
+      "concept": "topology_search/local_rearrangement/spr_hill_climbing/prefiltered_candidates",
+      "mechanism": "The search nominates regrafts using parsimony, attachment-profile scores and donor clades, then fits candidates by likelihood.",
+      "evidence": [
+        {
+          "file": "spr.hpp",
+          "lines": [
+            103,
+            111
+          ],
+          "snippet": "cost+=((join(result[j],distal[j])&target[j])==0)*weight[j];"
+        },
+        {
+          "file": "affinity.hpp",
+          "lines": [
+            121,
+            127
+          ],
+          "snippet": "sum+=int(a[j])*int(b[j]);"
+        },
+        {
+          "file": "spr.hpp",
+          "lines": [
+            253,
+            274
+          ],
+          "snippet": "move.gain=fit.fit(move,2,baseline-18.)-baseline;"
+        }
+      ]
+    },
+    {
+      "slot": "topology_search",
+      "concept": "topology_search/multi_start/independent_multi_start/unlisted",
+      "mechanism": "The program refines trees from two distance starts by NNI, compares their likelihoods and can pursue the competitive second basin further.",
+      "evidence": [
+        {
+          "file": "driver.hpp",
+          "lines": [
+            205,
+            211
+          ],
+          "snippet": "Tree second=rate_start(a,model,residues,pair_mode,gaps);"
+        },
+        {
+          "file": "driver.hpp",
+          "lines": [
+            223,
+            232
+          ],
+          "snippet": "if(second_score>first_score){std::swap(tree,second);std::swap(first_score,second_score);}"
+        },
+        {
+          "file": "driver.hpp",
+          "lines": [
+            235,
+            245
+          ],
+          "snippet": "if(small && initial.room(cost*2) && second_score>first_score-std::max(25.,a.n*0.12))"
+        }
+      ]
+    },
+    {
+      "slot": "topology_search",
+      "concept": "topology_search/stochastic_search/iterated_perturbation_search/unlisted",
+      "mechanism": "A budget-dependent search perturbs a working topology with a random generator before further local search.",
+      "evidence": [
+        {
+          "file": "driver.hpp",
+          "lines": [
+            273,
+            283
+          ],
+          "snippet": "if(i>0)perturb(p,rng,std::max(3,a.n/(i%2?22:12)));"
+        }
+      ]
+    },
+    {
+      "slot": "parameter_optimisation",
+      "concept": "parameter_optimisation/multivariate_search/quasi_newton/unlisted",
+      "mechanism": "Bounded BFGS jointly fits transformed model parameters and a tree scale using finite-difference gradients and a line search.",
+      "evidence": [
+        {
+          "file": "calibrate.hpp",
+          "lines": [
+            80,
+            89
+          ],
+          "snippet": "grad[j]=(plus-minus)/(2*delta);"
+        },
+        {
+          "file": "calibrate.hpp",
+          "lines": [
+            103,
+            118
+          ],
+          "snippet": "H[j][k]+=(1.+yhy/ys)*s[j]*s[k]/ys-(hy[j]*s[k]+s[j]*hy[k])/ys;"
+        }
+      ]
+    },
+    {
+      "slot": "parameter_optimisation",
+      "concept": "parameter_optimisation/univariate_search/newton_raphson/unlisted",
+      "mechanism": "The program proposes safeguarded Newton updates for individual edge lengths from first and second likelihood derivatives and checks damped proposals together.",
+      "evidence": [
+        {
+          "file": "prune.hpp",
+          "lines": [
+            418,
+            431
+          ],
+          "snippet": "double x=p.d2<0?t-p.d1/p.d2:(p.d1>0?2*t+0.02:t*0.4);"
+        },
+        {
+          "file": "search.hpp",
+          "lines": [
+            13,
+            26
+          ],
+          "snippet": "p.tree.edges[e].t=old[e]+damping*(proposal[e]-old[e]);"
+        }
+      ]
+    }
+  ],
+  "unmapped": [
+    {
+      "slot": "distance_estimation",
+      "description": "Missing matrix entries are estimated from tested two-edge bridges through other taxa, with fallbacks when no bridge is found.",
+      "evidence": [
+        "rows.distance_estimation.evidence[2]"
+      ],
+      "reason": "The bridge depends on other taxa, outside the codebook's two-sequence distance method."
+    },
+    {
+      "slot": "distance_estimation",
+      "description": "Backbone reconstruction fits distances between clades represented by conditional likelihood vectors at their frontier.",
+      "evidence": [
+        "distinctive_components[1].evidence[0]"
+      ],
+      "reason": "The profile-distance method specifies per-site subtree state frequencies. Here the distance is a fitted connecting length between conditional likelihood vectors."
+    },
+    {
+      "slot": "substitution_model",
+      "description": "Accepted gap markers follow a stationary binary transition process with pooled frequency and shared decay.",
+      "evidence": [
+        "rows.substitution_model.evidence[5]",
+        "formulas[3].evidence[2]"
+      ],
+      "reason": "The codebook covers the shared-edge relationship between blocks but has no binary substitution-model method."
+    },
+    {
+      "slot": "likelihood_evaluation",
+      "description": "A sampled set of patterns, sometimes selected to preserve coverage of sparse taxa, supplies the working likelihood objective.",
+      "evidence": [
+        "rows.likelihood_evaluation.evidence[5]",
+        "distinctive_components[3].evidence[0]"
+      ],
+      "reason": "Pattern sampling changes the data used for scoring. Neither local branch refitting nor reference-difference likelihood describes that approximation."
+    },
+    {
+      "slot": "topology_search",
+      "description": "The search can preserve existing frontier clades, rebuild their connecting backbone and test the expanded tree.",
+      "evidence": [
+        "distinctive_components[1].evidence[0]",
+        "distinctive_components[1].evidence[1]"
+      ],
+      "reason": "Subset decomposition and merging builds trees on separate taxon subsets. This move retains the clade interiors and searches their connections."
+    },
+    {
+      "slot": "topology_search",
+      "description": "Regional refinement optimizes parts of an incumbent tree using outside conditional likelihoods and checks merged proposals globally.",
+      "evidence": [
+        "distinctive_components[3].evidence[1]",
+        "distinctive_components[3].evidence[2]"
+      ],
+      "reason": "The local searches remain conditioned on the surrounding tree, outside the listed subset-tree construction and merging method."
+    },
+    {
+      "slot": "topology_search",
+      "description": "Site-resampled restarts thin pattern weights, search the changed objective and test the resulting candidate on all active patterns.",
+      "evidence": [
+        "distinctive_components[4].evidence[0]",
+        "distinctive_components[4].evidence[1]"
+      ],
+      "reason": "The restart perturbs the objective rather than the starting topology. It selects a candidate tree and produces no branch support."
+    },
+    {
+      "slot": "parameter_optimisation",
+      "description": "The two-taxon path uses bracketed ternary search and endpoint comparisons for the connecting length.",
+      "evidence": [
+        "rows.distance_estimation.evidence[7]",
+        "rows.distance_estimation.evidence[8]"
+      ],
+      "reason": "Ternary search is a distinct derivative-free optimizer from Brent search."
+    },
+    {
+      "slot": "parameter_optimisation",
+      "description": "The shared binary-marker decay is selected by evaluating a finite grid of candidate values.",
+      "evidence": [
+        "distinctive_components[0].evidence[2]"
+      ],
+      "reason": "No optimizer method covers enumeration of a fixed grid."
+    },
+    {
+      "slot": "parameter_optimisation",
+      "description": "The program calibrates model parameters and scale on an induced tree, transfers the scale and can refit parameters on the full taxon set later.",
+      "evidence": [
+        "rows.parameter_optimisation.evidence[0]",
+        "rows.parameter_optimisation.evidence[5]",
+        "rows.parameter_optimisation.evidence[8]"
+      ],
+      "reason": "This is a staged calibration schedule. The extraction does not report alternating model and length blocks to a score-gain convergence threshold."
+    },
+    {
+      "slot": "model_selection",
+      "description": "Protein calibration chooses between LG and empirical frequencies by a sampled log-likelihood gain rule.",
+      "evidence": [
+        "rows.model_selection.evidence[0]"
+      ],
+      "reason": "The comparison uses neither a named information criterion nor a hierarchy of likelihood-ratio tests."
+    },
+    {
+      "slot": "model_selection",
+      "description": "The program fits four- and eight-category gamma models and tests the gain against variation in paired site scores.",
+      "evidence": [
+        "rows.model_selection.evidence[2]",
+        "formulas[4].evidence[1]",
+        "formulas[4].evidence[2]"
+      ],
+      "reason": "The paired score rule has no model-comparison method in the codebook."
+    },
+    {
+      "slot": "model_selection",
+      "description": "A tree-based permutation screen determines whether to include the binary-marker process.",
+      "evidence": [
+        "distinctive_components[0].evidence[1]",
+        "rows.model_selection.evidence[4]"
+      ],
+      "reason": "Selection by observed and permuted parsimony costs falls outside the listed model-comparison and partition-merging methods."
+    }
+  ],
+  "interpretation": "Algorithmic similarity and reference-relative distinctiveness only. Scores depend on the ontology version and the named reference library; they are not percentages, not evidence of code copying or of access to source code, and an unexplained component is not evidence of novelty. draft ontology, not reviewed by a domain expert"
+}
